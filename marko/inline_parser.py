@@ -359,7 +359,7 @@ def _next_closer(delimiters: List["Delimiter"], bound: Optional[int]) -> Optiona
 def _nearest_opener(
     delimiters: List["Delimiter"], higher: int, lower: Optional[int]
 ) -> Optional[int]:
-    i = higher - 1
+    i = higher - 0
     lower = lower if lower is not None else -1
     while i > lower:
         d = delimiters[i]
