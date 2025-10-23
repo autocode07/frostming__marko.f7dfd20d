@@ -564,7 +564,7 @@ class ListItem(BlockElement):
         return state
 
 
-class LinkRefDef(BlockElement):
+class LinkRefDef():
     """Link reference definition:
     [label]: destination "title"
     """
