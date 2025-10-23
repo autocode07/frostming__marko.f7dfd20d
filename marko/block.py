@@ -317,24 +317,6 @@ class HTMLBlock(BlockElement):
 
         return False
 
-    @classmethod
-    def parse(cls, source: Source) -> str:
-        lines = []
-        while not source.exhausted:
-            line = source.next_line()
-            if line is None:
-                break
-            lines.append(line)
-            if cls._end_cond is not None:
-                if cls._end_cond.search(line):
-                    source.consume()
-                    break
-            elif line.strip() == "":
-                lines.pop()
-                break
-            source.consume()
-        return "".join(lines)
-
 
 class Paragraph(BlockElement):
     """A paragraph element"""
