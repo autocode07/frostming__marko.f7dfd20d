@@ -343,6 +343,42 @@ class Paragraph(BlockElement):
     pattern = re.compile(r"[^\n]+$\n?", flags=re.M)
     inline_children = True
 
+    @classmethod
+    def parse(cls, source: Source) -> _List[str]:
+        lines = [source.next_line()]
+        source.consume()
+        end_parse = False
+        while not source.exhausted and not end_parse:
+            if cls.break_paragraph(source):
+                break
+            line = source.next_line()
+            # the prefix is matched and not breakers
+            if line:
+                lines.append(line)
+                source.consume()
+                if cls.is_setext_heading(line):
+                    return parser.block_elements["SetextHeading"](lines)  # type: ignore
+            else:
+                # check lazy continuation, store the previous state stack
+                states = source._states[:]
+                while len(source._states) > 1:
+                    source.pop_state()
+                    if source.next_line():
+                        # matches the prefix, quit the loop
+                        if cls.break_paragraph(source, True):
+                            # stop the whole parsing
+                            end_parse = True
+                        else:
+                            lines.append(source.next_line())
+                            source.consume()
+                        break
+                source._states = states
+        return lines
+
+    @staticmethod
+    def is_setext_heading(line: str) -> bool:
+        return re.match(r" {,3}(=+|-+)[^\n\S]*$", line) is not None
+
     def __init__(self, lines: _List[str]) -> None:
         str_lines = "".join(line.lstrip() for line in lines).rstrip("\n")
         self.children = str_lines
@@ -351,10 +387,6 @@ class Paragraph(BlockElement):
     @classmethod
     def match(cls, source: Source) -> bool:
         return source.expect_re(cls.pattern) is not None
-
-    @staticmethod
-    def is_setext_heading(line: str) -> bool:
-        return re.match(r" {,3}(=+|-+)[^\n\S]*$", line) is not None
 
     @classmethod
     def break_paragraph(cls, source: Source, lazy: bool = False) -> bool:
@@ -386,38 +418,6 @@ class Paragraph(BlockElement):
                 return False
             return True
         return False
-
-    @classmethod
-    def parse(cls, source: Source) -> _List[str]:
-        lines = [source.next_line()]
-        source.consume()
-        end_parse = False
-        while not source.exhausted and not end_parse:
-            if cls.break_paragraph(source):
-                break
-            line = source.next_line()
-            # the prefix is matched and not breakers
-            if line:
-                lines.append(line)
-                source.consume()
-                if cls.is_setext_heading(line):
-                    return parser.block_elements["SetextHeading"](lines)  # type: ignore
-            else:
-                # check lazy continuation, store the previous state stack
-                states = source._states[:]
-                while len(source._states) > 1:
-                    source.pop_state()
-                    if source.next_line():
-                        # matches the prefix, quit the loop
-                        if cls.break_paragraph(source, True):
-                            # stop the whole parsing
-                            end_parse = True
-                        else:
-                            lines.append(source.next_line())
-                            source.consume()
-                        break
-                source._states = states
-        return lines  # type: ignore
 
 
 class Quote(BlockElement):
