@@ -167,8 +167,6 @@ class CodeSpan(InlineElement):
 
     def __init__(self, match: "_Match") -> None:
         self.children = match.group(2).replace("\n", " ")
-        if self.children.strip() and self.children[0] == self.children[-1] == " ":
-            self.children = self.children[1:-1]
 
 
 class AutoLink(InlineElement):
