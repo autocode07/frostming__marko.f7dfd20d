@@ -157,9 +157,8 @@ class CodeBlock(BlockElement):
     priority = 4
 
     def __init__(self, lines: str) -> None:
-        self.children = [inline.RawText(lines, False)]
-        self.lang = ""
-        self.extra = ""
+        """TODO: Implement this function"""
+        self.children = lines
 
     @classmethod
     def match(cls, source: Source) -> str:
