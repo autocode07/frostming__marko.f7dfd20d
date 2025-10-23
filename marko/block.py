@@ -348,10 +348,6 @@ class Paragraph(BlockElement):
         self.children = str_lines
         self._tight = False
 
-    @classmethod
-    def match(cls, source: Source) -> bool:
-        return source.expect_re(cls.pattern) is not None
-
     @staticmethod
     def is_setext_heading(line: str) -> bool:
         return re.match(r" {,3}(=+|-+)[^\n\S]*$", line) is not None
@@ -417,7 +413,7 @@ class Paragraph(BlockElement):
                             source.consume()
                         break
                 source._states = states
-        return lines  # type: ignore
+        return lines
 
 
 class Quote(BlockElement):
