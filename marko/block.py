@@ -277,7 +277,7 @@ class ThematicBreak(BlockElement):
         return cls()
 
 
-class HTMLBlock(BlockElement):
+class HTMLBlock():
     """HTML blocks, parsed as it is"""
 
     priority = 5
