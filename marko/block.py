@@ -63,15 +63,15 @@ class BlockElement(Element):
         raise NotImplementedError()
 
     def parse_inline(self) -> None:
-        """Inline parsing is postponed so that all link references
-        are seen before that.
-        """
         if self.inline_children:
             self.children = parser.parse_inline(self.children)  # type: ignore
         elif isinstance(getattr(self, "children", None), list):
             for child in self.children:
                 if isinstance(child, BlockElement):
                     child.parse_inline()
+        """Inline parsing is postponed so that all link references
+        are seen before that.
+        """
 
     def __lt__(self, o: "BlockElement") -> bool:
         return self.priority < o.priority
